@@ -1,0 +1,364 @@
+{
+  "name": "workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "QA submission form ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name"
+            },
+            {
+              "fieldLabel": "Email"
+            },
+            {
+              "fieldLabel": "Question"
+            },
+            {
+              "fieldLabel": "Answer",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d10b8016-9f94-4d55-a9e5-b8942b5cd881",
+      "name": "On form submission",
+      "webhookId": "f1da3a8e-3916-48f3-966c-b7ba5fbcfa42"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c98ba34a-9efb-4a76-a9d8-daebeb04429c",
+              "leftValue": "hurairahrandhawa1@gmail.com",
+              "rightValue": "n8n.io ",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        160,
+        0
+      ],
+      "id": "43489808-515c-452f-9556-208a05a60301",
+      "name": "n8n.io email"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "14e9de76-edb6-484c-8174-c4646c106229",
+              "name": "isTrusted",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        416,
+        -80
+      ],
+      "id": "61bc9370-fad8-4e76-b964-3cbf7676a04b",
+      "name": "trusted true"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "14e9de76-edb6-484c-8174-c4646c106229",
+              "name": "isTrusted",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        416,
+        128
+      ],
+      "id": "33c2ae8d-2365-4213-a152-0ff25b880569",
+      "name": "trusted False1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        656,
+        0
+      ],
+      "id": "4fc3914d-66e5-46af-b176-d71170e1b04b",
+      "name": "ref"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        880,
+        224
+      ],
+      "id": "ffb35d7e-4d72-453f-b0c2-2452b2e3a5eb",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the following questions and answer and output relevant tags\nQuestion : how do i become expert in n8n\nAnswer : {{  $json.Answer }}\n",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "you are content tagging export. your task is to analyze Question and Answer submissions and generate relevant, descrption tags that descriptive tags that categorzie the content based on topic, key concept and technical terms. Always provide 4-8 tags as a coma separated list. keep tags focused in indiviual length  Example : output: partner, agency external "
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        864,
+        0
+      ],
+      "id": "a5435d35-9308-4551-99fd-97bc72357c06",
+      "name": "add tag"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "rZuxffkiuSIq6hKg",
+          "mode": "list",
+          "cachedResultName": "Q&A",
+          "cachedResultUrl": "/projects/biWrTppyLFGf3gbv/datatables/rZuxffkiuSIq6hKg"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "isTrusted": true,
+            "Answer": "={{ $('ref').item.json.Answer }}",
+            "Email": "={{ $('ref').item.json.Email }}",
+            "Tags": "={{ $json.text}}",
+            "Question": "={{ $('ref').item.json.Question }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Question",
+              "displayName": "Question",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Answer",
+              "displayName": "Answer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Tags",
+              "displayName": "Tags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "isTrusted",
+              "displayName": "isTrusted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1232,
+        0
+      ],
+      "id": "9a234102-6fbd-4fca-827e-154e9ab998d9",
+      "name": "Insert row"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "n8n.io email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "n8n.io email": {
+      "main": [
+        [
+          {
+            "node": "trusted true",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "trusted False1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "trusted true": {
+      "main": [
+        [
+          {
+            "node": "ref",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "trusted False1": {
+      "main": [
+        [
+          {
+            "node": "ref",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ref": {
+      "main": [
+        [
+          {
+            "node": "add tag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "add tag",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "add tag": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c98e2eda-1579-409d-b33e-3193809583e3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d93aecf91b8e4ec0e914397861244ffa9416afae126539ae518dd571fd9bb295"
+  },
+  "nodeGroups": [],
+  "id": "NxCFervlXmslOX8Y",
+  "tags": []
+}
